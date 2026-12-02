@@ -1,0 +1,77 @@
+[02/12/2026.19:28]
+
+First view of the exercice : 
+We have basically two linked lists (with node), each of them is a decomposed number.
+What we want is adding both entire numbers and having the reverse result (litteraly, not mathematically, which means 243 -> 342 and not -243!) 
+of this addition decomposed as a linked list like the other one.
+
+After reading and analyse of the exercice, I have a first direction to go : 
+What we can do is having two empty const char* (one for l1 and the other for l2). 
+We'll loop through the ListNode l1 (and l2) and add each node value to the const char* progressively.
+With this we'll have the entire number from the ListNode because adding two strings simply concatenates them
+If I do "2" + "4" it will be 24 and not 6 !
+
+First, I'll try to understand how the struct ListNode works play with it.
+As we'll loop through the list, I'll have to know when we'll stop and how we can stop.
+To check how we can stop, I intuitively tried to check if ListNode.next == nullptr (i thought that as the last node has no node as next, nullptr would be the goto solution).
+ListNode* listNode1 = new ListNode();
+if (listNode1.next == nullptr) std::cout << "This is it!";
+
+But it appears not to be it! So to be sure of the value of the last (next) node I printed each elements of listNode1 :
+std::cout << "ListNode : " << listNode1 << " Value : " << listNode1->val << " Next : " << listNode1->next; 
+This is what we have : 
+ListNode : 0x225edf02b30 Value : 0 Next : 0
+So.. The last (next) node is not nullptr but simply 0. Maybe it's normal C++ and I've learned something.
+But now, what we can do to be sure is test if 0 really means it :
+if (listNode1->next == 0) std::cout << "End of ListNode ?!" << std::endl;
+
+We can even more stress test it by checking next value if initialized :
+And it does print "End of ListNode ?!". Now we should know how/when to stop the loop.
+listNode1->next = new ListNode(0);
+if (listNode1->next == 0) std::cout << "End of ListNode ?!" << std::endl;
+std::cout << "ListNode : " << listNode1 << " Value : " << listNode1->val << " Next : " << listNode1->next; 
+./main                
+ListNode : 0x1cee92d1d60 Value : 0 Next : 0x1cee92d1b00
+
+"End of ListNode ?!" hasn't be printed in the console and the value of next is an adress. Now we are pretty sure that ListNode* being 0 means it's null.
+
+What i'll try to do next is initializing a ListNode that has the number 342 (so ListNode [2,4,3]) in it.
+I've found a funny, ugly but short way of doing it : 
+ListNode* listNode1 = new ListNode(2, new ListNode(4, new ListNode(3)));
+
+Now that we have a ListNode* prototype and we know how to end the loop, we can... Start doing a basic loop !
+We'll do a for loop first : 
+for (ListNode* i = listNode1; i->next == 0; i = i->next) {
+    std::cout << i->val << std::endl;
+}
+
+With this we got nothing displayed at the console. To be sure that we ended the loop, we can add a std:: cout right after : 
+
+for (ListNode* i = listNode1; i->next == 0; i = i->next) {
+    std::cout << i->val << std::endl;
+}
+std::cout << "Loop ended" << std::endl;
+
+And it does print "Loop ended", which means the conditions are okay. Now I must know why it doesn't worked as I wanted.
+It is kinda obvious by looking at the for loop ending condition, I should check if i->next != 0 and not if i->next == 0.
+In fact, if i->next != 0 is the executing condition whilst if i->next == 0 is the exiting condition, so here I am saying : "Print the value of i when there nothing more to do" (because we'll do it when i = 0, so nothing..)
+Now if we launch the code, we'll have : 
+./main                
+2
+4
+Loop ended
+
+Now it works better ! But still there is a problem, we miss the last node's value.
+This is normal and again a problem in the loop itself : The executing condition compares i->next to 0, whilst we should compare the actual one :
+for (ListNode* i = listNode1; i != 0; i = i->next) { // Not i->next != 0 !
+        std::cout << i->val << std::endl;
+}
+
+Here's the output now : 
+./main   
+2       
+4
+3
+Loop ended
+
+Now it works properly !
