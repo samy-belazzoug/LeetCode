@@ -1,2 +1,7 @@
 https://www.w3schools.com/cpp/cpp_conditions_shorthand.asp -> How to do ternary operations in C++
 https://www.w3schools.com/cpp/cpp_for_loop.asp -> (reminder) See if we have to set the executing or exiting condition in a for loop
+https://www.w3schools.com/cpp/cpp_strings.asp -> How to concatenate two strings
+https://www.w3schools.com/cpp/cpp_strings_numbers.asp -> How to (if we can) concatenate string and number
+https://stackoverflow.com/questions/63199187/very-basic-question-on-integer-variable-and-string-concatenation-using-in-c -> Why std::string + int doesn't work.
+https://cplusplus.com/forum/beginner/235373/ -> Confirmation that using std::to_string is the right method to concatenate std::string and int
+https://cplusplus.com/reference/string/stoi/ -> How to convert std::string to int

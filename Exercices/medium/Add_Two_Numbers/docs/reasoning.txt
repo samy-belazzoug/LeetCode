@@ -75,3 +75,181 @@ Here's the output now :
 Loop ended
 
 Now it works properly !
+
+[03/12/2026.19h57]
+Now, we can work with strings.
+The target of the for loop is to get the unified number.
+We'll do this with a string, with which we'll progressively concatenate it with the values of each nodes as we go through it.
+
+[06/12/2026.20h47]
+Let's test a first program :
+
+ListNode* listNode1 = new ListNode(2, new ListNode(4, new ListNode(3)));
+char *listNodeToStr;
+for (ListNode* i = listNode1; i != 0; i = i->next) {
+    listNodeToStr += i->val;
+}
+std::cout << "ListNode to String : " << listNodeToStr <<  std::endl;
+
+When we test it, we have : 
+./main                
+þ;¹ ÚB¨ ╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠Hâý(Mà└tHàÊtÐHì
+Hà╔uIuÞÒµ° Ã
+
+This is NOT what we want..
+
+Surely it has to do something with types, i've tested to initialize char *listNodeToStr = "" and
+the compiler got me this warning : 
+warning: ISO C++ forbids converting a string constant to 'char*' [-Wwrite-strings]
+   20 |     char *listNodeToStr = "";
+      |                           ^~
+
+I'll research how to concatenate a string properly in C++
+But hey, maybe I am right and it's just std::cout that is not right, I mean it can be, but I am not
+going to blame it first because I know my code doesn't look clean, the warning is a clear sign.
+By looking at W3Schools source, they use std::string to concatenate two string and it looks good.
+It even prints well in the console, so my doubt would surely be over if std::cout is the problem.
+
+Now by using std::string listNodeToStr = "" we have : 
+./main                
+ListNode to String : 
+
+Now.. We have nothing. This can be surely because I add a raw number to a std::string. I should try to convert 
+it to char : 
+
+std::string listNodeToStr = "";
+for (ListNode* i = listNode1; i != 0; i = i->next) {
+    listNodeToStr += static_cast<char>(i->val);
+}
+std::cout << "ListNode to String : " << listNodeToStr <<  std::endl;
+
+And.. I still got the same output.
+In fact, by looking at W3schools again, they say : 
+"If you try to add a number to a string, an error occurs"
+
+I should look at Stack overflow..
+They say that basically my way to do didn't work for compatibility reasons.
+In fact, if you do const char* + int this doesn't result to a string concatenation but to a pointer arithmetic, 
+in fact : "The effect of adding x and y to that is to move the pointer to the right 35 bytes where it will go off the end of the buffer and read uninitialized memory. 
+That is the "odd characters" that come out"
+So the weird output þ;¹ ÚB¨ ╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠Hâý(Mà└tHàÊtÐHì Hà╔uIuÞÒµ° Ã we got is actually normal.
+
+The better way is to use std::to_string() to get from int to std::string so that now we have a proper string concatenation :
+ListNode* listNode1 = new ListNode(2, new ListNode(4, new ListNode(3)));
+std::string listNodeToStr = "";
+for (ListNode* i = listNode1; i != 0; i = i->next) {
+    listNodeToStr += std::to_string(i->val);
+}
+std::cout << "ListNode to String : " << listNodeToStr <<  std::endl;
+
+Now when we execute this program we have :
+./main                
+ListNode to String : 243
+
+It works beautifully!
+Now there a last important thing to test : How can we add two numbers from std::string
+I initially thought I should use std::to_integer, but it's not really what its about.
+I should use an even more common funciton : std::stoi
+Now by testing :     
+std::cout << "ListNode to Integer + 7 : " << std::stoi(listNodeToStr) + 7 <<  std::endl;
+
+We have : 
+./main                
+ListNode to Integer + 7 : 250
+It works NICELY.
+
+So, I have no more doubt about the c++ implementation of this problem.
+Now we can finally have fun and start building our solution !
+
+I actually haven't been focusing on one point : 
+We have to do calculation on two ListNodes.
+
+What I've done since is just looping with a for loop through the ListNode, 
+but now what if the ListNode l2 is bigger than l1 ? Or the opposite ? Or they are the same ?
+We can simply do 2 for loops, but it would be pretty bad and I wouldn't be proud of that piece of code.
+What we can do is instead of using for loops, we use while loops like this : 
+
+ListNode* listNode1 = new ListNode(2, new ListNode(4, new ListNode(3)));
+ 
+ListNode* i = listNode1;
+while (i != 0) {
+    std::cout << i->val << std::endl;
+    i = i->next;
+}
+std::cout << "I ended !" << std::endl;
+
+And it works fine. Now we can simply stop the loop when the two i meets 0 :
+
+ListNode* i1 = l1;
+ListNode* i2 = l2;
+while (i1 != 0 && i2 != 0) {  
+    i1 = i1->next;
+    i2 = i2->next;
+}
+std::cout << "I ended !" << std::endl;
+
+I haven't tested this code but I can already see the infinite loop/stack overflow.
+Let's say i1 finishes before i2 (or i2 finishes before i1), which means i1 == 0 and i2 != 0, the loop will still continue to run, 
+which means that ok, i2 will be equal to the next one, but i1 will be equal to i1.next, which doesn't exist !
+This is super dangerous.
+
+What we cna do is simply add a if condition before doint i = i.next by checking if i is already equal to 0.
+If he is, we dont do i.next, if not, we can do it : 
+
+int main() {
+    
+    ListNode* listNode1 = new ListNode(2, new ListNode(4, new ListNode(3)));
+    ListNode* listNode2 = new ListNode(5, new ListNode(6, new ListNode(4, new ListNode(3))));
+
+    ListNode* i1 = listNode1;
+    ListNode* i2 = listNode2; // Longer than i1
+    while (i1 != 0 && i2 != 0 ) {
+        if (i1 != 0) i1 = i1->next;
+        if (i2 != 0) i2 = i2->next;
+    }
+    std::cout << "I ended !" << std::endl;
+    
+    delete listNode1;
+    delete listNode2;
+    return 0;
+}
+
+Output :
+
+./main                
+I ended !
+
+And it worked as intended. Now if we mix it with the string concatenation : 
+ListNode* addTwoNumbers(ListNode* l1, ListNode* l2) {
+        std::string l1ToStr = "", l2ToStr = "";
+        
+        ListNode* i1 = l1;
+        ListNode* i2 = l2;
+        while (i1 != 0 && i2 != 0) {
+            l1ToStr += std::to_string(i1->val);
+            l2ToStr += std::to_string(i2->val);
+            if (i1 != 0) i1 = i1->next;
+            if (i2 != 0) i2 = i2->next;
+        }
+        std::cout << "I ended !" << std::endl << l1ToStr << std::endl << l2ToStr << std::endl;
+
+        return 0;
+}
+
+int main() {   
+    ListNode* listNode1 = new ListNode(2, new ListNode(4, new ListNode(3)));
+    ListNode* listNode2 = new ListNode(5, new ListNode(6, new ListNode(4, new ListNode(3))));
+    ListNode* test = addTwoNumbers(listNode1, listNode2);
+
+    delete listNode1;
+    delete listNode2;
+    return 0;
+}
+
+Output : 
+./main                
+I ended !
+243
+564
+
+It works very nicely. 

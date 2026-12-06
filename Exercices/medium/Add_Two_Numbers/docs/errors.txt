@@ -1,0 +1,6 @@
+g++ .\main.cpp -o main
+.\main.cpp: In function 'int main()':
+.\main.cpp:20:27: warning: ISO C++ forbids converting a string constant to 'char*' [-Wwrite-strings]
+   20 |     char *listNodeToStr = "";
+      |                           ^~
+This is not very clean code is it. I should use std::string for that, it's a better for my use in the context of the problem.
